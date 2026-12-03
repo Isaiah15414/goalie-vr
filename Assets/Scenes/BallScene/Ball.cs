@@ -5,9 +5,10 @@ public class Ball : MonoBehaviour
 {
 	Rigidbody ball;
 	public Transform goalLeft, goalRight, goalTop;
+	float goalLeftAngle, goalRightAngle;
 
 	// Shooting
-	public float force = 5f;
+	float force = 10f;
 	float timeBeforeShoot, timeBeforeRespawn, totalShootTime = 0.5f, totalRespawnTime = 2f;
 	bool shoot = true;
 
@@ -22,7 +23,7 @@ public class Ball : MonoBehaviour
 	{
 		ball.linearVelocity = Vector3.zero;
 		ball.angularVelocity = Vector3.zero;
-		transform.position = new Vector3(0f, 0.25f, 0f);
+		transform.position = new Vector3(0f, 0.25f, 10f);
 
 		SetState(State.Idle);
 	}
@@ -30,40 +31,32 @@ public class Ball : MonoBehaviour
 	void Start()
 	{
 		ball = GetComponent<Rigidbody>();
+		Spawn();
 	}
 
-	void Shoot()
+	void CalculateBallAngle()
 	{
-		float angle = CalculateBallAngle();
+		Vector3 goalLeftVector = goalLeft.position - ball.transform.position;
+		Vector3 goalRightVector = goalRight.position - ball.transform.position;
 
-		float x = Random.Range(-Mathf.Cos(angle), Mathf.Cos(angle));
-		float y = Random.Range(0, 4) / 4f;
-		float z = Mathf.Sin(angle);
-		Vector3 direction = new Vector3(x, y, z);
+		goalLeftAngle = Mathf.Atan(goalLeftVector.x / goalLeftVector.z);
+		goalRightAngle = Mathf.Atan(goalRightVector.x / goalRightVector.z);
+	}
 
-		print("Y: " + y);
-		print(direction * force);
-		ball.AddForce(direction * force, ForceMode.Impulse);
+	void Shoot(bool lob)
+	{
+		float x = Random.Range(goalLeftAngle, goalRightAngle);
+		float y = lob ? Random.Range(1, 5) / 4f : 0;
+		float z = -Mathf.Sin(goalLeftAngle);
+		Vector3 direction = new Vector3(x * force, y, z * force);
+
+		ball.AddForce(direction, ForceMode.Impulse);
 		SetState(State.Shooting);
 	}
 
 	void OnMouseDown()
 	{
 		Spawn();
-		Shoot();
-	}
-
-	float CalculateBallAngle()
-	{
-		Vector3 goalLeftVector = goalLeft.position - ball.transform.position;
-		Vector3 goalRightVector = goalRight.position - ball.transform.position;
-		float margin = 6f;
-
-		float goalLeftAngle = Mathf.Atan((goalLeftVector.x - margin) / goalLeftVector.z);
-		float goalRightAngle = Mathf.Atan((goalRightVector.x + margin) / goalRightVector.z);
-
-		float angle = -(goalLeftAngle - goalRightAngle);
-		return angle;
 	}
 
 	void AutoShoot()
@@ -77,7 +70,7 @@ public class Ball : MonoBehaviour
 					timeBeforeShoot += Time.deltaTime;
 					if (timeBeforeShoot > totalShootTime)
 					{
-						Shoot();
+						Shoot(false);
 						timeBeforeShoot = 0;
 					}
 					break;
@@ -97,6 +90,9 @@ public class Ball : MonoBehaviour
 
 	void Update()
 	{
+		CalculateBallAngle();
+		print("left: " + goalLeftAngle * Mathf.Rad2Deg);
+		print("right: " + goalRightAngle * Mathf.Rad2Deg);
 		AutoShoot();
 	}
 }

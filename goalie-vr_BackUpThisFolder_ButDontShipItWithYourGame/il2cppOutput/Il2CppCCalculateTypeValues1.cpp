@@ -55921,14 +55921,14 @@ struct AudioSource_t871AC2272F896738252F04EE949AEF5B241D3299  : public AudioBeha
 struct Ball_t3B9BED2176F4B268C18E329E499D8EC9914B5E2B  : public MonoBehaviour_t532A11E69716D348D8AA7F854AFCBFCB8AD17F71
 {
 	Rigidbody_t268697F5A994213ED97393309870968BC1C7393C* ___ball;
-	float ___timeBeforeShoot;
-	float ___timeBeforeRespawn;
-	float ___totalShootTime;
-	float ___totalRespawnTime;
 	Transform_tB27202C6F4E36D225EE28A13E4D662BF99785DB1* ___goalLeft;
 	Transform_tB27202C6F4E36D225EE28A13E4D662BF99785DB1* ___goalRight;
 	Transform_tB27202C6F4E36D225EE28A13E4D662BF99785DB1* ___goalTop;
 	float ___force;
+	float ___timeBeforeShoot;
+	float ___timeBeforeRespawn;
+	float ___totalShootTime;
+	float ___totalRespawnTime;
 	bool ___shoot;
 	int32_t ___state;
 };
