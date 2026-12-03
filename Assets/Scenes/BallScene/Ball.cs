@@ -22,7 +22,8 @@ public class Ball : MonoBehaviour
 	{
 		ball.linearVelocity = Vector3.zero;
 		ball.angularVelocity = Vector3.zero;
-		transform.position = new Vector3(0f, 0.25f, 10f);
+		transform.position = new Vector3(
+			Random.Range(goalLeft.position.x, goalRight.position.x), 0.25f, 10f);
 
 		SetState(State.Idle);
 	}
