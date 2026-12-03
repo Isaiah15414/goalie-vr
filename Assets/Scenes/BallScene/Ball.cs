@@ -34,22 +34,28 @@ public class Ball : MonoBehaviour
 		Spawn();
 	}
 
-	void CalculateBallAngle()
+	float CalculateBallAngle()
 	{
 		Vector3 goalLeftVector = goalLeft.position - ball.transform.position;
 		Vector3 goalRightVector = goalRight.position - ball.transform.position;
 
 		goalLeftAngle = Mathf.Atan(goalLeftVector.x / goalLeftVector.z);
 		goalRightAngle = Mathf.Atan(goalRightVector.x / goalRightVector.z);
+
+		return Random.Range(goalLeftAngle, goalRightAngle);
 	}
 
 	void Shoot(bool lob)
 	{
-		float x = Random.Range(goalLeftAngle, goalRightAngle);
+		float angle = CalculateBallAngle();
+
+		float x = Mathf.Cos(angle);
 		float y = lob ? Random.Range(1, 5) / 4f : 0;
-		float z = -Mathf.Sin(goalLeftAngle);
+		float z = Mathf.Sin(angle);
+
 		Vector3 direction = new Vector3(x * force, y, z * force);
 
+		// print("Direction: " + direction);
 		ball.AddForce(direction, ForceMode.Impulse);
 		SetState(State.Shooting);
 	}
@@ -90,9 +96,9 @@ public class Ball : MonoBehaviour
 
 	void Update()
 	{
-		CalculateBallAngle();
-		print("left: " + goalLeftAngle * Mathf.Rad2Deg);
-		print("right: " + goalRightAngle * Mathf.Rad2Deg);
+		// print("left: " + goalLeftAngle * Mathf.Rad2Deg);
+		// print("right: " + goalRightAngle * Mathf.Rad2Deg);
+
 		AutoShoot();
 	}
 }
