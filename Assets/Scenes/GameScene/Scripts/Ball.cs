@@ -23,7 +23,7 @@ public class Ball : MonoBehaviour
 		ball.linearVelocity = Vector3.zero;
 		ball.angularVelocity = Vector3.zero;
 		transform.position = new Vector3(
-			Random.Range(goalLeft.position.x, goalRight.position.x), 0.25f, 10f);
+			Random.Range(goalLeft.position.x, goalRight.position.x), 0.25f, 0f);
 
 		SetState(State.Idle);
 	}
@@ -46,7 +46,7 @@ public class Ball : MonoBehaviour
 		ball.AddForce(kick.normalized * kickForce, ForceMode.Impulse);
 
 		// Upward force
-		float y = randomY ? Random.Range(0, 4) / 4f : 0;
+		float y = randomY ? Random.Range(0, 3) / 3f : 0;
 		print("y: " + y);
 		Vector3 lift = new Vector3(0, y, 0);
 		ball.AddForce(lift * liftForce, ForceMode.Impulse);
