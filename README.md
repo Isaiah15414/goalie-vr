@@ -9,5 +9,10 @@ The ball's direction and height are chosen randomly based on the angle between t
 
 Collisions are placed over the XR controllers which interact with the ball so it bounces away on contact.
 
-### Roadmap
-[x] 
+## Roadmap
+- [x] Random ball spawn and shooting trajectory
+- [ ] Ball blocking with controllers
+- [ ] Ball catching and glove models
+- [ ] Points per blocked/caught ball
+- [ ] Difficulty scaling
+- [ ] Main menu
