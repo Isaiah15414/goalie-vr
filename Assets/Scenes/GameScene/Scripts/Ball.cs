@@ -6,10 +6,13 @@ public class Ball : MonoBehaviour
 	public Transform goalLeft, goalRight;
 
 	// Shooting
-	float kickForce = 10f;
-	float liftForce = 10f;
+	float kickForce = 15f, liftForce = 10f;
 	float timeBeforeShoot, timeBeforeRespawn, totalShootTime = 0.5f, totalRespawnTime = 2f;
 	bool shoot = true;
+
+	// Shooting - Height
+	public float[] heights = { 0f, 0.1f, 0.2f, 0.3f, 0.4f, 0.5f };
+	float lastHeight = 0f;
 
 	// States
 	public enum State { Idle, Shooting, Blocked }
@@ -22,6 +25,8 @@ public class Ball : MonoBehaviour
 	{
 		ball.linearVelocity = Vector3.zero;
 		ball.angularVelocity = Vector3.zero;
+
+		// Spawn randomly between goal posts
 		transform.position = new Vector3(
 			Random.Range(goalLeft.position.x, goalRight.position.x), 0.25f, 0f);
 
@@ -39,15 +44,23 @@ public class Ball : MonoBehaviour
 		Vector3 goalLeftVector = goalLeft.position - ball.transform.position;
 		Vector3 goalRightVector = goalRight.position - ball.transform.position;
 
-		// Forward force
 		float x = Random.Range(goalLeftVector.x, goalRightVector.x);
 		float z = Random.Range(goalLeftVector.z, goalRightVector.z);
+		float y;
+
+		// Forward force
 		Vector3 kick = new Vector3(x, 0, z);
 		ball.AddForce(kick.normalized * kickForce, ForceMode.Impulse);
 
+		// Randomly choose ball height (without picking same in a row)
+		do
+		{
+			y = heights[Random.Range(0, heights.Length)];
+		}
+		while (lastHeight == y);
+		lastHeight = y;
+
 		// Upward force
-		float y = randomY ? Random.Range(0, 3) / 3f : 0;
-		print("y: " + y);
 		Vector3 lift = new Vector3(0, y, 0);
 		ball.AddForce(lift * liftForce, ForceMode.Impulse);
 
@@ -56,7 +69,6 @@ public class Ball : MonoBehaviour
 
 	void AutoShoot()
 	{
-
 		if (shoot)
 		{
 			switch (state)
