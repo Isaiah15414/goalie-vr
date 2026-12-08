@@ -308,7 +308,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503726, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 12
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503726, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_LocalRotation.w
@@ -916,6 +916,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ball
   goalLeft: {fileID: 439741093}
   goalRight: {fileID: 1826567696}
+  randomSpawn: 1
+  randomHeight: 1
+  heights:
+  - 0.2
+  - 0.4
+  - 0.6
   state: 0
 --- !u!54 &1541461169
 Rigidbody:
@@ -1001,7 +1007,7 @@ Transform:
   m_GameObject: {fileID: 1921373891}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 12}
+  m_LocalPosition: {x: 0, y: 0, z: 10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1103,9 +1109,9 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 299639869}
-  - {fileID: 441087506}
   - {fileID: 756192408}
   - {fileID: 2092139010}
   - {fileID: 1249617921}
   - {fileID: 1541461162}
+  - {fileID: 441087506}
   - {fileID: 1921373892}

@@ -2,33 +2,45 @@ using UnityEngine;
 
 public class Ball : MonoBehaviour
 {
-	Rigidbody ball;
-	public Transform goalLeft, goalRight;
-
-	// Shooting
-	float kickForce = 15f, liftForce = 10f;
-	float timeBeforeShoot, timeBeforeRespawn, totalShootTime = 0.5f, totalRespawnTime = 2f;
-	bool shoot = true;
-
-	// Shooting - Height
-	public float[] heights = { 0f, 0.1f, 0.2f, 0.3f, 0.4f, 0.5f };
-	float lastHeight = 0f;
-
 	// States
 	public enum State { Idle, Shooting, Blocked }
 	public State state = State.Idle;
-
 	public State GetState() { return state; }
 	public void SetState(State state) { this.state = state; }
 
-	public void Spawn(bool randomX)
+	Rigidbody ball;
+	public Transform goalLeft, goalRight;
+
+	[Header("Spawn")]
+
+	public float shootTime = 0.5f;
+	public float spawnTime = 2f;
+	public float spawnMargin = 3f;
+	public bool randomSpawn;
+
+	[Header("Kick")]
+
+	public float kickForce = 15f;
+
+	[Header("Lift")]
+
+	public float liftForce = 10f;
+	public bool randomHeight;
+	public float[] heights;
+
+	// Private
+	private float timeBeforeShoot, timeBeforeSpawn, lastHeight = 0;
+	private bool shoot = true;
+
+
+	// Methods
+	void Spawn(bool random)
 	{
 		ball.linearVelocity = Vector3.zero;
 		ball.angularVelocity = Vector3.zero;
 
 		// Spawn randomly between goal posts
-		transform.position = new Vector3(
-			Random.Range(goalLeft.position.x, goalRight.position.x), 0.25f, 0f);
+		transform.position = random ? new Vector3(Random.Range(goalLeft.position.x - spawnMargin, goalRight.position.x + spawnMargin), 0.25f, 0) : Vector2.zero;
 
 		SetState(State.Idle);
 	}
@@ -36,29 +48,32 @@ public class Ball : MonoBehaviour
 	void Start()
 	{
 		ball = GetComponent<Rigidbody>();
-		Spawn(true);
+		Spawn(false); // Always spawn at (0, 0, 0) on start
 	}
 
-	void Shoot(bool randomY)
+	void Shoot(bool random)
 	{
 		Vector3 goalLeftVector = goalLeft.position - ball.transform.position;
 		Vector3 goalRightVector = goalRight.position - ball.transform.position;
 
 		float x = Random.Range(goalLeftVector.x, goalRightVector.x);
 		float z = Random.Range(goalLeftVector.z, goalRightVector.z);
-		float y;
+		float y = 0;
 
 		// Forward force
 		Vector3 kick = new Vector3(x, 0, z);
 		ball.AddForce(kick.normalized * kickForce, ForceMode.Impulse);
 
 		// Randomly choose ball height (without picking same in a row)
-		do
+		if (random)
 		{
-			y = heights[Random.Range(0, heights.Length)];
+			do
+			{
+				y = heights[Random.Range(0, heights.Length)];
+			}
+			while (lastHeight == y);
+			lastHeight = y;
 		}
-		while (lastHeight == y);
-		lastHeight = y;
 
 		// Upward force
 		Vector3 lift = new Vector3(0, y, 0);
@@ -75,18 +90,18 @@ public class Ball : MonoBehaviour
 			{
 				case State.Idle:
 					timeBeforeShoot += Time.deltaTime;
-					if (timeBeforeShoot > totalShootTime)
+					if (timeBeforeShoot > shootTime)
 					{
-						Shoot(true);
+						Shoot(randomHeight);
 						timeBeforeShoot = 0;
 					}
 					break;
 				case State.Shooting:
-					timeBeforeRespawn += Time.deltaTime;
-					if (timeBeforeRespawn > totalRespawnTime)
+					timeBeforeSpawn += Time.deltaTime;
+					if (timeBeforeSpawn > spawnTime)
 					{
-						Spawn(true);
-						timeBeforeRespawn = 0;
+						Spawn(randomSpawn);
+						timeBeforeSpawn = 0;
 					}
 					break;
 				case State.Blocked:
