@@ -2,36 +2,33 @@ using UnityEngine;
 
 public class Ball : MonoBehaviour
 {
-	// States
+	// Ball
+	Rigidbody ball;
+	State state = State.Idle;
+
+	[HideInInspector]
 	public enum State { Idle, Shooting, Blocked }
-	public State state = State.Idle;
 	public State GetState() { return state; }
 	public void SetState(State state) { this.state = state; }
 
-	Rigidbody ball;
-	public Transform goalLeft, goalRight;
+	// Objects
+	SphereCollider leftGrab, rightGrab;
+	[SerializeField] GameObject leftController, rightController;
+	[SerializeField] Transform goalLeft, goalRight;
 
-	[Header("Spawn")]
+	// Properties
+	[SerializeField] float kickForce = 15f, liftForce = 10f;
+	[SerializeField] bool randomSpawn, randomHeight;
+	[SerializeField] float[] heights;
 
-	public float shootTime = 0.5f;
-	public float spawnTime = 2f;
-	public float spawnMargin = 3f;
-	public bool randomSpawn;
+	// Sounds
+	[SerializeField] AudioClip kickSound;
+	[SerializeField] AudioClip catchSound;
+	[SerializeField] AudioClip goalSound;
 
-	[Header("Kick")]
-
-	public float kickForce = 15f;
-
-	[Header("Lift")]
-
-	public float liftForce = 10f;
-	public bool randomHeight;
-	public float[] heights;
-
-	// Private
-	private float timeBeforeShoot, timeBeforeSpawn, lastHeight = 0;
-	private bool shoot = true;
-
+	float timeBeforeShoot, timeBeforeSpawn, shootTime = 0.5f, spawnTime = 2f;
+	float lastHeight = 0, spawnMargin = 3f;
+	bool shoot = true;
 
 	// Methods
 	void Spawn(bool random)
@@ -40,7 +37,8 @@ public class Ball : MonoBehaviour
 		ball.angularVelocity = Vector3.zero;
 
 		// Spawn randomly between goal posts
-		transform.position = random ? new Vector3(Random.Range(goalLeft.position.x - spawnMargin, goalRight.position.x + spawnMargin), 0.25f, 0) : Vector2.zero;
+		transform.position = random ? new Vector3(Random.Range(
+			goalLeft.position.x - spawnMargin, goalRight.position.x + spawnMargin), 0.25f, 0) : Vector2.zero;
 
 		SetState(State.Idle);
 	}
@@ -48,6 +46,9 @@ public class Ball : MonoBehaviour
 	void Start()
 	{
 		ball = GetComponent<Rigidbody>();
+		leftGrab = leftController.GetComponent<SphereCollider>();
+		rightGrab = rightController.GetComponent<SphereCollider>();
+
 		Spawn(false); // Always spawn at (0, 0, 0) on start
 	}
 
@@ -79,6 +80,7 @@ public class Ball : MonoBehaviour
 		Vector3 lift = new Vector3(0, y, 0);
 		ball.AddForce(lift * liftForce, ForceMode.Impulse);
 
+		AudioManager.instance.PlayClip(kickSound, transform, true);
 		SetState(State.Shooting);
 	}
 
@@ -113,5 +115,28 @@ public class Ball : MonoBehaviour
 	void Update()
 	{
 		AutoShoot();
+	}
+
+	void OnCollisionEnter(Collision collision)
+	{
+		string objectHit = collision.gameObject.tag;
+
+		switch (objectHit)
+		{
+			case "Left Grab":
+				break;
+			case "Right Grab":
+				break;
+			case "Left Hand":
+			case "Right Hand":
+				break;
+			case "Goal":
+				break;
+		}
+	}
+
+	void OnCollisionExit(Collision collision)
+	{
+
 	}
 }
