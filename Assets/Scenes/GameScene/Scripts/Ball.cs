@@ -36,8 +36,8 @@ public class Ball : MonoBehaviour
 		ball.angularVelocity = Vector3.zero;
 
 		// Spawn randomly between goal posts
-		transform.position = random ? new Vector3(Random.Range(
-			goalLeft.position.x - spawnMargin, goalRight.position.x + spawnMargin), 0.25f, 0) : Vector2.zero;
+		float x = random ? Random.Range(goalLeft.localPosition.x - spawnMargin, goalRight.localPosition.x + spawnMargin) : 0;
+		transform.localPosition = new Vector3(x, 0.25f, -10);
 
 		state = State.Idle;
 	}
