@@ -1,18 +1,17 @@
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 public class Ball : MonoBehaviour
 {
 	// Ball
 	Rigidbody ball;
+	XRGrabInteractable ballGrab;
 	State state = State.Idle;
 
 	[HideInInspector]
-	public enum State { Idle, Shooting, Blocked }
-	public State GetState() { return state; }
-	public void SetState(State state) { this.state = state; }
+	public enum State { Idle, Shooting, Grabbed }
 
 	// Objects
-	SphereCollider leftGrab, rightGrab;
 	[SerializeField] GameObject leftController, rightController;
 	[SerializeField] Transform goalLeft, goalRight;
 
@@ -23,7 +22,7 @@ public class Ball : MonoBehaviour
 
 	// Sounds
 	[SerializeField] AudioClip kickSound;
-	[SerializeField] AudioClip catchSound;
+	[SerializeField] AudioClip grabSound;
 	[SerializeField] AudioClip goalSound;
 
 	float timeBeforeShoot, timeBeforeSpawn, shootTime = 0.5f, spawnTime = 2f;
@@ -40,14 +39,13 @@ public class Ball : MonoBehaviour
 		transform.position = random ? new Vector3(Random.Range(
 			goalLeft.position.x - spawnMargin, goalRight.position.x + spawnMargin), 0.25f, 0) : Vector2.zero;
 
-		SetState(State.Idle);
+		state = State.Idle;
 	}
 
 	void Start()
 	{
 		ball = GetComponent<Rigidbody>();
-		leftGrab = leftController.GetComponent<SphereCollider>();
-		rightGrab = rightController.GetComponent<SphereCollider>();
+		ballGrab = GetComponent<XRGrabInteractable>();
 
 		Spawn(false); // Always spawn at (0, 0, 0) on start
 	}
@@ -81,62 +79,51 @@ public class Ball : MonoBehaviour
 		ball.AddForce(lift * liftForce, ForceMode.Impulse);
 
 		AudioManager.instance.PlayClip(kickSound, transform, true);
-		SetState(State.Shooting);
+		state = State.Shooting;
 	}
 
 	void AutoShoot()
 	{
-		if (shoot)
+		if (state == State.Idle)
 		{
-			switch (state)
+			timeBeforeShoot += Time.deltaTime;
+			if (timeBeforeShoot > shootTime)
 			{
-				case State.Idle:
-					timeBeforeShoot += Time.deltaTime;
-					if (timeBeforeShoot > shootTime)
-					{
-						Shoot(randomHeight);
-						timeBeforeShoot = 0;
-					}
-					break;
-				case State.Shooting:
-					timeBeforeSpawn += Time.deltaTime;
-					if (timeBeforeSpawn > spawnTime)
-					{
-						Spawn(randomSpawn);
-						timeBeforeSpawn = 0;
-					}
-					break;
-				case State.Blocked:
-					break;
+				Shoot(randomHeight);
+				timeBeforeShoot = 0;
+			}
+		}
+		else
+		{
+			timeBeforeSpawn += Time.deltaTime;
+			if (timeBeforeSpawn > spawnTime)
+			{
+				if (state == State.Grabbed) ballGrab.enabled = false;
+				Spawn(randomSpawn);
+				timeBeforeSpawn = 0;
 			}
 		}
 	}
 
+	public void Grab()
+	{
+		state = State.Grabbed;
+		// AudioManager.instance.PlayClip(grabSound, transform);  // audio is too delayed
+	}
+
 	void Update()
 	{
-		AutoShoot();
-	}
+		if (shoot) AutoShoot();
 
-	void OnCollisionEnter(Collision collision)
-	{
-		string objectHit = collision.gameObject.tag;
-
-		switch (objectHit)
+		switch (state)
 		{
-			case "Left Grab":
+			case State.Idle:
+				ballGrab.enabled = true;
 				break;
-			case "Right Grab":
+			case State.Shooting:
 				break;
-			case "Left Hand":
-			case "Right Hand":
-				break;
-			case "Goal":
+			case State.Grabbed:
 				break;
 		}
-	}
-
-	void OnCollisionExit(Collision collision)
-	{
-
 	}
 }

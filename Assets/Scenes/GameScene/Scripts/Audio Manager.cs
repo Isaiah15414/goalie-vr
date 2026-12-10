@@ -23,7 +23,7 @@ public class AudioManager : MonoBehaviour
 		audioSource.clip = clip;
 		audioSource.volume = volume;
 		audioSource.pitch = randomPitch ? Random.Range(0.5f, 1.5f) : 1f;
-		
+
 		audioSource.Play();
 		Destroy(audioSource.gameObject, audioSource.clip.length);
 	}

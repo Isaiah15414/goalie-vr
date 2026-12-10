@@ -5,10 +5,6 @@ TagManager:
   serializedVersion: 3
   tags:
   - Anchor
-  - Left Grab
-  - Right Grab
-  - Left Hand
-  - Right Hand
   layers:
   - Default
   - TransparentFX
