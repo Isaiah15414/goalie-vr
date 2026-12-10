@@ -1,5 +1,7 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 public class Ball : MonoBehaviour
@@ -15,6 +17,9 @@ public class Ball : MonoBehaviour
 	// Objects
 	[SerializeField] GameObject leftController, rightController;
 	[SerializeField] Transform goalLeft, goalRight;
+	[SerializeField] GameObject ballsCaughtObject;
+	TextMeshPro ballsCaughtText;
+	int ballsCaught = 0;
 
 	// Properties
 	[SerializeField] float kickForce = 15f, liftForce = 10f;
@@ -52,6 +57,7 @@ public class Ball : MonoBehaviour
 	{
 		ball = GetComponent<Rigidbody>();
 		ballGrab = GetComponent<XRGrabInteractable>();
+		ballsCaughtText = ballsCaughtObject.GetComponent<TextMeshPro>();
 
 		Spawn(false); // Always spawn at (0, 0, 0) on start
 	}
@@ -120,6 +126,8 @@ public class Ball : MonoBehaviour
 	public void Grab()
 	{
 		state = State.Grabbed;
+		ballsCaught += 1;
+		ballsCaughtText.text = "Caught: " + ballsCaught;
 		// AudioManager.instance.PlayClip(grabSound, transform);  // audio is too delayed
 	}
 
