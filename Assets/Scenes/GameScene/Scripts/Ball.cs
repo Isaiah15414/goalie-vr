@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
@@ -27,7 +28,12 @@ public class Ball : MonoBehaviour
 
 	float timeBeforeShoot, timeBeforeSpawn, shootTime = 0.5f, spawnTime = 2f;
 	float lastHeight = 0, spawnMargin = 3f;
-	bool shoot = true;
+	bool shoot = false;
+
+	IEnumerator Wait(float seconds)
+	{
+		yield return new WaitForSeconds(seconds);
+	}
 
 	// Methods
 	void Spawn(bool random)
@@ -103,6 +109,12 @@ public class Ball : MonoBehaviour
 				timeBeforeSpawn = 0;
 			}
 		}
+	}
+
+	public void OnClick()
+	{
+		shoot = true;
+		Wait(2);
 	}
 
 	public void Grab()
