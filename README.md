@@ -2,6 +2,8 @@
 
 _Final project submission for IMDM101_
 
+![Picture](Assets/Scenes/GameScene/screenshot.png)
+
 ## Introduction
 
 Adapted from our first game, Drag Ball, you play as a goalie and block soccer balls rather than trying to shoot them. Balls will shoot in a random direction and height, so use your reflexes to block them with your controllers and earn points for each ball you block.
